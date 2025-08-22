@@ -1,0 +1,69 @@
+1. Запрос
+DELETE f 
+FROM indicator_to_mo_fact f
+JOIN indicator_to_mo im ON f.indicator_to_mo_id = im.indicator_to_mo_id
+JOIN indicator i ON im.indicator_id = i.indicator_id
+WHERE i.indicator_id = 273 
+AND DATE(f.fact_time) = '2024-09-10';
+
+
+2. docker-compose.yml:
+version: '3.8'
+
+services:
+  # Веб-сервер
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./html:/usr/share/nginx/html
+    depends_on:
+      - php
+      - backend1
+
+  # Обработчик PHP
+  php:
+    image: php:8.2-fpm
+    volumes:
+      - ./php:/var/www/html
+    environment:
+      - PHP_FPM_LISTEN=9000
+
+  # База данных
+  mariadb:
+    image: mariadb:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: app_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: userpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # Бэкенд приложение
+  backend1:
+    image: your-backend-image:latest  # замените на ваш образ
+    environment:
+      - DB_HOST=mariadb
+      - DB_NAME=app_db
+      - DB_USER=app_user
+      - DB_PASS=userpassword
+    depends_on:
+      - mariadb
+
+# Том для хранения данных БД
+volumes:
+  db_data:
+
+Команда для запуска:
+docker-compose up -d
+
+
+
+3. Команда для поиска:
+grep -r "текст_для_поиска" /путь/к/папке/
